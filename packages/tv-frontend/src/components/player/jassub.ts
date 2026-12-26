@@ -1,4 +1,5 @@
 export function getJassubUnsupportedReason(): string | null {
+    if (import.meta.env.MODE === 'tizen55') return 'legacy Tizen styled subtitle support';
     if (typeof WebAssembly === 'undefined') return 'WebAssembly';
     if (typeof Worker === 'undefined') return 'Web Workers';
     if (

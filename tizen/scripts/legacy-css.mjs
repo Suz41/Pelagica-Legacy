@@ -116,7 +116,7 @@ for (const file of readdirSync('www/assets').filter(f=>f.endsWith('.css'))) {
     root.walkRules(rule=>{if(rule.parent.type==='atrule' && /keyframes$/.test(rule.parent.name))return; const lowered=lowerSelector(rule.selector);if(lowered)rule.selector=lowered;else rule.remove();});
     // Unlike grid, flex gap is unavailable. Keep grid gap unchanged, use
     // adjacent-sibling margins on flex containers, including column layouts.
-    if(file.startsWith('app-') || file.startsWith('index-')) {
+    if(file.startsWith('app-') || file.startsWith('index-') || file.startsWith('style-')) {
         let fallback='\n/* Tizen 5.5 flex gap fallbacks (only on engines without flex gap) */\n';
         const gaps={'0':'0px','0.5':'calc(var(--spacing) * .5)','1':'var(--spacing)','1.5':'calc(var(--spacing) * 1.5)','2':'calc(var(--spacing) * 2)','2.5':'calc(var(--spacing) * 2.5)','3':'calc(var(--spacing) * 3)','4':'calc(var(--spacing) * 4)','6':'calc(var(--spacing) * 6)','8':'calc(var(--spacing) * 8)','(--card-spacing)':'var(--card-spacing)'};
         for(const [n,v] of Object.entries(gaps)) {
@@ -168,4 +168,12 @@ window.addEventListener('resize',schedule);schedule();
 })();`;
 writeFileSync('www/legacy-layout.js',runtime);
 const html=readFileSync('www/index.html','utf8');
-writeFileSync('www/index.html',html.replace('</body>','<script src="./legacy-layout.js"></script>\n</body>'));
+const moduleTags=[...html.matchAll(/<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["']([^"']+)["'][^>]*><\/script>/g)];
+if(moduleTags.length !== 1) throw new Error('Expected exactly one Vite module entry to convert to classic script');
+const [entryTag,entrySrc]=moduleTags[0];
+if(!entrySrc.startsWith('./assets/')) throw new Error('Legacy widget must use a relative local bundle');
+const classicHtml=html.replace(entryTag,'')
+    .replace(/<link\b[^>]*\brel=["']modulepreload["'][^>]*>/g,'')
+    .replace(/\s+crossorigin(?:=["'][^"']*["'])?/g,'')
+    .replace('</body>','<script src="./legacy-layout.js"></script>\n<script id="pelagica-bundle" src="'+entrySrc+'"></script>\n</body>');
+writeFileSync('www/index.html',classicHtml);

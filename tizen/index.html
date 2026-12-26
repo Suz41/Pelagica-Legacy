@@ -7,10 +7,24 @@
             name="viewport"
             content="width=1920, height=1080, initial-scale=1.0, user-scalable=no"
         />
-        <title>Pelagica</title>
+        <title>Pelagica Legacy</title>
+        <style>
+            #legacy-boot {
+                position: fixed; z-index: 2147483647; top: 0; left: 0; right: 0; bottom: 0;
+                background: #101010; color: #fff; display: flex; align-items: center;
+                justify-content: center; font: 28px Arial, sans-serif; text-align: center;
+            }
+            #legacy-boot > div { width: 80%; }
+            #legacy-boot h1 { font-size: 42px; margin: 0 0 20px; }
+            #legacy-boot-detail { font-size: 22px; color: #d8d8d8; overflow-wrap: break-word; }
+        </style>
     </head>
     <body>
         <div id="root"></div>
+        <div id="legacy-boot" role="status">
+            <div><h1>Pelagica Legacy</h1><p id="legacy-boot-detail">Starting…</p></div>
+        </div>
+        <script src="./legacy-startup.js"></script>
         <script src="$WEBAPIS/webapis/webapis.js"></script>
         <script type="module" src="/src/main.tsx"></script>
     </body>

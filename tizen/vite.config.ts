@@ -10,6 +10,9 @@ export default defineConfig({
     resolve: {
         alias: {
             '@': path.resolve(import.meta.dirname, '../packages/tv-frontend/src'),
+            // Styled ASS is already converted to VTT in this legacy build.
+            // Exclude JASSUB's module worker / modern WASM from the widget.
+            jassub: path.resolve(import.meta.dirname, 'src/legacy-jassub.ts'),
         },
         dedupe: [
             'i18next',
@@ -25,11 +28,15 @@ export default defineConfig({
         // Tizen 5.5 ships Chromium 69.
         target: 'chrome69',
         cssTarget: 'chrome69',
+        // Packaged Tizen's file:// loader rejects ES module MIME checks.
+        // Emit one classic script; the post-build step rewrites the HTML.
+        modulePreload: false,
+        cssCodeSplit: false,
         rolldownOptions: {
             output: {
-                codeSplitting: {
-                    groups: [{ name: 'videojs', test: /\/video\.js\// }],
-                },
+                format: 'iife',
+                name: 'PelagicaLegacy',
+                codeSplitting: false,
             },
         },
     },

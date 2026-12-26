@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Suz41/Pelagica-Legacy/releases/download/v4.20.0-tizen55-preview.1/Pelagica-Tizen55.wgt"><strong>Download Preview 1 (.wgt)</strong></a>
+  <a href="https://github.com/Suz41/Pelagica-Legacy/releases/download/v4.20.1-tizen55-preview.2/Pelagica-Tizen55.wgt"><strong>Download Preview 2 (.wgt)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/Suz41/Pelagica-Legacy/releases">All releases</a>
   &nbsp;·&nbsp;
@@ -27,7 +27,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Experimental preview.** The build compiles and passes static checks and a simulated browser startup test. Installation, UI behavior and native playback on a physical Tizen 5.5 TV have not yet been verified. This is an unofficial downstream port of [Pelagica](https://github.com/PelagicaApp/pelagica), not an official release or a new client built from scratch.
+> **Experimental preview.** Preview 1 installed but hit a black screen on a real Tizen 5.5 TV due to the local module MIME check. Preview 2 changes startup to a classic JavaScript bundle and passes a local-file browser regression test. The corrected build still needs a physical TV retest. This is an unofficial downstream port of [Pelagica](https://github.com/PelagicaApp/pelagica), not an official release or a new client built from scratch.
 
 ## About
 
@@ -45,7 +45,7 @@ The goal is to make the modern Pelagica experience usable on legacy TVs without 
 | Jellyfin / Fishbowl | Intended server compatibility; real-device playback validation pending |
 | Package | Unsigned Tizen web widget (.wgt) |
 
-The legacy package uses a separate application ID, `Pel55Legcy.pelagica`, to avoid replacing the upstream installation. Codec, HDR and audio capabilities vary by TV model and firmware.
+The Preview 2 widget version is 4.20.1 (upstream base 4.20.0). The legacy package uses a separate application ID, `Pel55Legcy.pelagica`, to avoid replacing the upstream installation. Codec, HDR and audio capabilities vary by TV model and firmware.
 
 ## Features
 
@@ -53,11 +53,11 @@ The original Pelagica TV application is the starting point, including its librar
 
 ### Legacy-specific changes
 
-- **JavaScript:** Chromium 69 build target, early Core-JS polyfills and legacy browser API shims.
+- **JavaScript:** Chromium 69 target, early Core-JS polyfills, classic local-file bundle and startup diagnostics (fixes Preview 1’s confirmed module MIME failure).
 - **CSS:** Compatibility processing for Tailwind v4 output, including cascade layers, logical properties, colors, selectors, flex gaps and aspect ratios.
 - **Playback:** AVPlay source initialization, buffering watchdog, native playback error recovery and display sizing.
 - **Direct Play:** Conservative device profile and H.264 fallback to reduce unnecessary server-side conversion where the TV supports the source.
-- **Subtitles:** ASS/SSA requests server-converted WebVTT in legacy mode instead of modern styled subtitle rendering.
+- **Subtitles:** ASS/SSA requests server-converted WebVTT in legacy mode; unsupported JASSUB worker/WASM assets are omitted.
 - **Remote navigation:** Original TV navigation and controls retained, awaiting hardware validation.
 
 ## Installation
@@ -77,13 +77,13 @@ This is the recommended way to keep Pelagica Legacy available alongside your oth
 4. Enable beta/pre-release versions if the preview does not appear.
 5. Select your Samsung TV, select Pelagica Legacy and install.
 
-If repository discovery does not show the pre-release, add the [release page](https://github.com/Suz41/Pelagica-Legacy/releases/tag/v4.20.0-tizen55-preview.1) or the [direct WGT URL](https://github.com/Suz41/Pelagica-Legacy/releases/download/v4.20.0-tizen55-preview.1/Pelagica-Tizen55.wgt) as the source instead.
+If repository discovery does not show the pre-release, add the [release page](https://github.com/Suz41/Pelagica-Legacy/releases/tag/v4.20.1-tizen55-preview.2) or the [direct WGT URL](https://github.com/Suz41/Pelagica-Legacy/releases/download/v4.20.1-tizen55-preview.2/Pelagica-Tizen55.wgt) as the source instead.
 
 See the [Apps2Samsung FAQ](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ) for source, signing and installation help. This method adds a personal source; the app is not yet included in the default community catalog.
 
 ### Option 2 — Install the WGT directly
 
-1. Download [Pelagica-Tizen55.wgt](https://github.com/Suz41/Pelagica-Legacy/releases/download/v4.20.0-tizen55-preview.1/Pelagica-Tizen55.wgt).
+1. Download [Pelagica-Tizen55.wgt](https://github.com/Suz41/Pelagica-Legacy/releases/download/v4.20.1-tizen55-preview.2/Pelagica-Tizen55.wgt).
 2. Enable [Developer Mode](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ#developer-mode) on the TV and configure the installer device's IP address as required.
 3. Connect your TV in Apps2Samsung.
 4. On the Install tab, choose **Install a file…** and select the WGT.
@@ -112,7 +112,9 @@ Replace the example address and port with your actual Jellyfin server details. E
 | WGT archive integrity and Tizen 5.5 manifest | Passed |
 | Modern Chromium startup with selected APIs removed | Passed |
 | [GitHub Actions build #1](https://github.com/Suz41/Pelagica-Legacy/actions/runs/51974789671) | Passed |
-| Actual Chromium 69 / native Tizen Web Runtime | Pending |
+| Local-file classic startup and consent dismissal | Passed |
+| Missing-bundle diagnostic regression | Passed |
+| Actual Chromium 69 / native Tizen Web Runtime (Preview 2) | Pending retest |
 | Physical TV installation, login and remote navigation | Pending |
 | AVPlay, Direct Play, seek, HDR, audio tracks and subtitles | Pending |
 
@@ -141,7 +143,7 @@ python3 tizen/scripts/package-legacy.py
 
 Output: `Pelagica-Tizen55.wgt` at the repository root.
 
-The [Tizen 5.5 workflow](.github/workflows/tizen55.yml) builds the widget and uploads an unsigned artifact. Tags matching `tizen55-v*` also trigger automated preview publishing. The first public preview was published manually from the verified build.
+The [Tizen 5.5 workflow](.github/workflows/tizen55.yml) builds the widget and uploads an unsigned artifact. Tags matching `tizen55-v*` also trigger automated preview publishing. The public previews are published from verified unsigned builds.
 
 ## Roadmap
 
@@ -149,7 +151,8 @@ The [Tizen 5.5 workflow](.github/workflows/tizen55.yml) builds the widget and up
 - [x] CSS and browser API fallbacks
 - [x] AVPlay recovery improvements and conservative playback profile
 - [x] Automated WGT build and public preview
-- [ ] Test installation and startup on a physical Tizen 5.5 TV
+- [x] Confirm Preview 1 startup failure on a physical TV and implement a classic-bundle fix
+- [ ] Retest Preview 2 installation and startup on a physical Tizen 5.5 TV
 - [ ] Validate playback, subtitles, remote navigation, audio and HDR
 - [ ] Submit to the Apps2Samsung community catalog after device/emulator validation
 
