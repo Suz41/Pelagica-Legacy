@@ -1,179 +1,177 @@
-# Pelagica Legacy — Samsung Tizen 5.5
+<p align="center">
+  <img src="tizen/public/icon.png" width="112" alt="Pelagica app icon">
+</p>
 
-**Unofficial experimental GPL-3.0 port of [Pelagica 4.20.0](https://github.com/PelagicaApp/pelagica) targeting Tizen 5.5 / Chromium 69.** This is not an official Pelagica release. The original application design and upstream credits are retained below.
-
-- [Legacy downloads (preview releases)](https://github.com/Suz41/Pelagica-Legacy/releases)
-- [Installation, build instructions, compatibility notes and test plan](LEGACY-TIZEN55.md)
-- [Report legacy-specific problems](https://github.com/Suz41/Pelagica-Legacy/issues)
-
-The unsigned Pelagica-Tizen55.wgt is intended for signing and sideloading with Apps2Samsung. It compiles and passes static compatibility checks; real Samsung TV playback and installation remain unverified. Styled ASS/SSA uses server-converted text subtitles in this port. Older Tizen versions are not targeted. Do not report legacy-only issues against upstream.
-
----
-
-## Original upstream project
+<h1 align="center">Pelagica Legacy</h1>
 
 <p align="center">
-  <img height="80px" width="80px" src="https://pelagica.app/logo/logo_pride.svg" alt="Pelagica logo">
-  <h1 align="center"><b>Pelagica</b></h1>
+  A modern Jellyfin experience for older Samsung Smart TVs.
 </p>
 
 <p align="center">
-  <a href="https://github.com/PelagicaApp/pelagica/releases/latest"><img src="https://img.shields.io/github/v/release/PelagicaApp/pelagica" alt="Latest Release"></a>
-  <a href="https://github.com/PelagicaApp/pelagica/blob/main/LICENSE"><img src="https://img.shields.io/github/license/PelagicaApp/pelagica" alt="License"></a>
-  <a href="https://hub.docker.com/r/kartoffelchipss/pelagica"><img src="https://img.shields.io/docker/pulls/kartoffelchipss/pelagica" alt="Docker Pulls"></a>
-  <img src="https://img.shields.io/github/stars/PelagicaApp/pelagica?style=flat&color=gold" alt="Stars">
-  <a href="https://stats.pelagica.app/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fstats.pelagica.app%2Fstats&label=active%20instances&query=%24.active_instances&color=brightgreen" alt="Active Instances"></a>
-  <a href="https://twoglot.com/@KartoffelChipss/pelagica"><img src="https://twoglot.com/api/projects/by-owner/KartoffelChipss/pelagica/badge.svg" alt="Translations"></a>
+  <a href="https://github.com/Suz41/Pelagica-Legacy/releases"><img src="https://img.shields.io/github/v/release/Suz41/Pelagica-Legacy?include_prereleases&label=release" alt="Release"></a>
+  <a href="https://github.com/Suz41/Pelagica-Legacy/actions/workflows/tizen55.yml"><img src="https://github.com/Suz41/Pelagica-Legacy/actions/workflows/tizen55.yml/badge.svg?branch=main" alt="Build status"></a>
+  <img src="https://img.shields.io/badge/Tizen-5.5-blue" alt="Tizen 5.5">
+  <img src="https://img.shields.io/badge/Chromium-69-blue" alt="Chromium 69">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="GPL-3.0"></a>
 </p>
 
-<p align="center">Pelagica is a web, desktop, and TV client for <a href="https://jellyfin.org">Jellyfin</a> built using React. It aims to provide a fast, modern, and customizable user experience for browsing and watching your media library. It's available as a self-hosted web app, a native desktop app for macOS, Windows, and Linux, and a TV app for Samsung Tizen, LG webOS and Apple TV.</p>
+<p align="center">
+  <a href="https://github.com/Suz41/Pelagica-Legacy/releases/download/v4.20.0-tizen55-preview.1/Pelagica-Tizen55.wgt"><strong>Download Preview 1 (.wgt)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Suz41/Pelagica-Legacy/releases">All releases</a>
+  &nbsp;·&nbsp;
+  <a href="#installation">Installation</a>
+  &nbsp;·&nbsp;
+  <a href="LEGACY-TIZEN55.md">Technical notes</a>
+</p>
 
-![Home](./.github/assets/home.webp)
+> [!IMPORTANT]
+> **Experimental preview.** The build compiles and passes static checks and a simulated browser startup test. Installation, UI behavior and native playback on a physical Tizen 5.5 TV have not yet been verified. This is an unofficial downstream port of [Pelagica](https://github.com/PelagicaApp/pelagica), not an official release or a new client built from scratch.
 
-## Table of Contents
+## About
 
-- [Features](#features)
-- [Web Demo](#web-demo)
-- [Installation options](#installation-options)
-- [Discord](#discord)
-- [Localization](#localization)
-- [Development Setup](#development-setup)
-- [Contributing](#contributing)
-- [What does that name mean?](#what-does-that-name-mean)
-- [Acknowledgements](#acknowledgements)
-- [Disclaimer](#disclaimer)
-- [License](#license)
+Pelagica Legacy adapts Pelagica 4.20.0 to the older web engine used by Samsung TVs running Tizen 5.5. It keeps the original TV frontend, Jellyfin integration and native AVPlay playback path while addressing newer JavaScript and CSS requirements.
+
+The goal is to make the modern Pelagica experience usable on legacy TVs without unnecessary server-side transcoding, including when connected to a [Fishbowl](https://github.com/Suz41/Fishbowl) Jellyfin server on Android.
+
+## Compatibility
+
+| Platform | Status |
+| :--- | :--- |
+| Samsung Tizen 5.5 / Chromium 69 | Targeted; hardware validation pending |
+| Samsung Tizen 5.0 and older | Not targeted |
+| Newer Tizen versions | Use upstream Pelagica where supported |
+| Jellyfin / Fishbowl | Intended server compatibility; real-device playback validation pending |
+| Package | Unsigned Tizen web widget (.wgt) |
+
+The legacy package uses a separate application ID, `Pel55Legcy.pelagica`, to avoid replacing the upstream installation. Codec, HDR and audio capabilities vary by TV model and firmware.
 
 ## Features
 
-- **Customizable Sections:** Tailor your homepage with sections like "Continue Watching", "Recently Added", or completely custom queries.
-- **Media Bars:** Add custom media bars to feature specific content.
-- **Search:** Quickly find media across your library from anywhere using `Cmd+K` / `Ctrl+K`.
-- **Video Player:** Integrated video player for movies and TV shows.
-- **Music Player:** A music player that allows you to listen to your music albums or playlists while browsing your library.
-- **Responsive Design:** Works seamlessly on both desktop and mobile devices.
-- **Desktop App:** Native apps for macOS, Windows, and Linux, built with [Wails](https://v3.wails.io).
-- **Theming:** Light and dark mode support as well as custom themes
-- **Localization:** Supports multiple languages through [community contributions](#localization).
+The original Pelagica TV application is the starting point, including its library browsing, media details, search, favorites, customizable home sections, localization, themes and playback controls. Feature parity is a goal, not yet a hardware-verified claim.
 
-If you want to suggest new features or report bugs, please use the [GitHub Issues](https://github.com/KartoffelChipss/pelagica/issues) section.
+### Legacy-specific changes
 
-### Integrated Services
+- **JavaScript:** Chromium 69 build target, early Core-JS polyfills and legacy browser API shims.
+- **CSS:** Compatibility processing for Tailwind v4 output, including cascade layers, logical properties, colors, selectors, flex gaps and aspect ratios.
+- **Playback:** AVPlay source initialization, buffering watchdog, native playback error recovery and display sizing.
+- **Direct Play:** Conservative device profile and H.264 fallback to reduce unnecessary server-side conversion where the TV supports the source.
+- **Subtitles:** ASS/SSA requests server-converted WebVTT in legacy mode instead of modern styled subtitle rendering.
+- **Remote navigation:** Original TV navigation and controls retained, awaiting hardware validation.
 
-- **Seerr:** Discover new movies and TV shows to watch, and request them without leaving Pelagica.
-- **Streamystats:** Get your streamystats recommendations directly on your home page.
-- **kefintweaks Watchlist:** View and manage your kefintweaks watchlist within Pelagica.
+## Installation
 
-### Screenshots
+### Option 1 — Add to Apps2Samsung
 
-<table>
-  <tr>
-    <td>
-      <img src="./.github/assets/library.webp" />
-    </td>
-    <td>
-      <img src="./.github/assets/series.webp" />
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="./.github/assets/episode.webp" />
-    </td>
-    <td>
-      <img src="./.github/assets/music.webp" />
-    </td>
-  </tr>
-</table>
+This is the recommended way to keep Pelagica Legacy available alongside your other Apps2Samsung apps.
 
-> Screenshots may include media artwork used for demonstration purposes only.
+1. Open [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) on your computer or phone.
+2. Go to **Settings → Installing → Your sources**.
+3. Add this GitHub repository:
 
-## Web Demo
+   ```text
+   https://github.com/Suz41/Pelagica-Legacy
+   ```
 
-You can find a live demo of Pelagica web at:
+4. Enable beta/pre-release versions if the preview does not appear.
+5. Select your Samsung TV, select Pelagica Legacy and install.
 
-https://demo.pelagica.app/
+If repository discovery does not show the pre-release, add the [release page](https://github.com/Suz41/Pelagica-Legacy/releases/tag/v4.20.0-tizen55-preview.1) or the [direct WGT URL](https://github.com/Suz41/Pelagica-Legacy/releases/download/v4.20.0-tizen55-preview.1/Pelagica-Tizen55.wgt) as the source instead.
 
-The demo instance has the `jellyfin.streamyfin.app` server with a username preconfigured, so you just have to click "Login" to test it out. If your own Jellyfin server is publicly accessible, you can also use that by entering the server URL and your credentials.
+See the [Apps2Samsung FAQ](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ) for source, signing and installation help. This method adds a personal source; the app is not yet included in the default community catalog.
 
-For production use, you should self-host Pelagica using Docker or another method.
+### Option 2 — Install the WGT directly
 
-Thank you to [Streamyfin](https://streamyfin.app/) for providing a demo Jellyfin server for testing!
+1. Download [Pelagica-Tizen55.wgt](https://github.com/Suz41/Pelagica-Legacy/releases/download/v4.20.0-tizen55-preview.1/Pelagica-Tizen55.wgt).
+2. Enable [Developer Mode](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ#developer-mode) on the TV and configure the installer device's IP address as required.
+3. Connect your TV in Apps2Samsung.
+4. On the Install tab, choose **Install a file…** and select the WGT.
+5. Let Apps2Samsung sign the widget using a valid certificate for your TV, then install it.
 
-## Installation options
+The WGT is intentionally **unsigned**. It must be signed before installation. Keep the same signing certificate for updates to preserve app settings when possible.
 
-### Web Installation
+### Connect to Jellyfin or Fishbowl
 
-Pelagica web is distributed as a Docker image. See the [Installation](https://pelagica.app/docs/web) and [Configuration](https://pelagica.app/docs/configuration) docs for setup instructions, and [Themes](https://pelagica.app/docs/themes) for applying custom themes.
+Launch Pelagica Legacy and enter your server's LAN address, for example:
 
-### Desktop App
-
-Pelagica is also available as a native desktop app for macOS, Windows, and Linux, built with [Wails v3](https://v3.wails.io). Download the latest build for your platform from the [Releases](https://github.com/PelagicaApp/pelagica/releases/latest) page.
-
-- **macOS:** Not notarized, so Gatekeeper will flag it — right-click the app and choose "Open" to bypass.
-- **Windows:** Not signed with an Authenticode certificate, so SmartScreen will flag it.
-- **Linux:** Available as a `.deb` package, an `.rpm` package (Fedora/RHEL), a `.pkg.tar.zst` package (Arch Linux), or an `.AppImage`.
-
-See the [desktop README](./desktop/README.md) for build and packaging instructions if you'd rather build it yourself.
-
-#### Homebrew (macOS)
-
-On Apple Silicon, Pelagica can be installed and kept up to date through the [Homebrew tap](https://github.com/PelagicaApp/homebrew-pelagica):
-
-```sh
-brew tap PelagicaApp/pelagica
-brew trust PelagicaApp/pelagica
-brew install --cask pelagica
+```text
+http://192.168.1.100:8096
 ```
 
-Later updates are just `brew upgrade --cask pelagica`.
+Replace the example address and port with your actual Jellyfin server details. Ensure your TV can reach the server. Fishbowl users do not need an extra Pelagica Docker backend for ordinary Jellyfin playback; optional upstream backend-dependent integrations may still require additional setup.
 
-### Samsung Tizen
+## Verification status
 
-Pelagica is available as a Tizen app for Samsung Smart TVs. See the [Tizen Documentation](https://pelagica.app/docs/tizen) for installation instructions.
+| Check | Result |
+| :--- | :--- |
+| TypeScript compilation | Passed |
+| Vite production build | Passed |
+| JavaScript syntax and selected legacy compatibility checks | Passed |
+| CSS layer/property lowering checks | Passed |
+| WGT archive integrity and Tizen 5.5 manifest | Passed |
+| Modern Chromium startup with selected APIs removed | Passed |
+| [GitHub Actions build #1](https://github.com/Suz41/Pelagica-Legacy/actions/runs/51974789671) | Passed |
+| Actual Chromium 69 / native Tizen Web Runtime | Pending |
+| Physical TV installation, login and remote navigation | Pending |
+| AVPlay, Direct Play, seek, HDR, audio tracks and subtitles | Pending |
 
-### LG webOS
+### Known limitations
 
-Pelagica is available as a webOS app for LG Smart TVs. See the [webOS Documentation](https://pelagica.app/docs/webos) for installation instructions.
+- Compatibility fallbacks may alter spacing, colors or focus styling in some views.
+- ASS/SSA styling and placement may be lost during WebVTT conversion. PGS/VobSub support has not been added.
+- H.264, HEVC, VP9, AC3/EAC3, surround audio and HDR depend on the physical TV and server profile. This port cannot add codecs missing from the TV.
+- Playback may still require remuxing or transcoding. Direct Play is preferred, not guaranteed.
+- The browser smoke test uses a modern Chromium engine and stubbed Samsung web APIs; it is not a substitute for hardware testing.
 
-### Apple TV
+See [LEGACY-TIZEN55.md](LEGACY-TIZEN55.md) for the complete compatibility audit and real-device test plan.
 
-Pelagica is available as a tvOS app for Apple TV. You can find the repository for the tvOS app with installation instructions [here](https://github.com/PelagicaApp/pelagica-atv).
+## Build from source
 
-## Discord
+Requirements: Node.js 24, pnpm 11.25.0, Python 3 and Git.
 
-For discussions about Pelagica, join the [JellyfinCommunity](https://discord.gg/VKqprjh3Wr) and head to the `#pelagica` channel.
+```bash
+git clone https://github.com/Suz41/Pelagica-Legacy.git
+cd Pelagica-Legacy
+npm install --global pnpm@11.25.0
+pnpm --filter @pelagica/tizen... install --frozen-lockfile
+pnpm --filter @pelagica/tizen build
+python3 tizen/scripts/package-legacy.py
+```
 
-## Localization
+Output: `Pelagica-Tizen55.wgt` at the repository root.
 
-Pelagica supports multiple languages through community contributions. See the [Translations](https://pelagica.app/docs/translations) docs for how to contribute.
+The [Tizen 5.5 workflow](.github/workflows/tizen55.yml) builds the widget and uploads an unsigned artifact. Tags matching `tizen55-v*` also trigger automated preview publishing. The first public preview was published manually from the verified build.
 
-[![Pelagica translation status](https://twoglot.com/api/projects/by-owner/KartoffelChipss/pelagica/languages.svg)](https://twoglot.com/@KartoffelChipss/pelagica)
+## Roadmap
 
-## Development Setup
-
-See the [Development Setup](https://pelagica.app/docs/development) docs for prerequisites and how to run the project locally.
+- [x] Legacy build target and dependency compatibility pass
+- [x] CSS and browser API fallbacks
+- [x] AVPlay recovery improvements and conservative playback profile
+- [x] Automated WGT build and public preview
+- [ ] Test installation and startup on a physical Tizen 5.5 TV
+- [ ] Validate playback, subtitles, remote navigation, audio and HDR
+- [ ] Submit to the Apps2Samsung community catalog after device/emulator validation
 
 ## Contributing
 
-See the [Contributing](https://pelagica.app/docs/contributing) docs for guidelines on reporting issues and submitting pull requests.
+Hardware testing is especially welcome. When reporting a problem, include:
 
-## What does that name mean?
+- TV model, Tizen version and firmware
+- Pelagica Legacy release, Jellyfin server version and installation method
+- Steps to reproduce and expected behavior
+- For playback issues, container, video/audio codecs, subtitle type and Jellyfin transcode reason
+- Relevant sanitized Apps2Samsung, TV or Jellyfin logs (remove tokens, passwords and private addresses)
 
-You might be wondering about the name "Pelagica". Since I didn't want to call it the usual "\*fin" or "jelly\*" names, I looked for synonyms related to the sea. "Pelagic" refers to living in the deep ocean, which felt fitting for a Jellyfin frontend.
+Submit code fixes through pull requests to this repository. Report legacy-specific bugs here rather than to upstream Pelagica.
 
-## Acknowledgements
+## Acknowledgements and license
 
-Pelagica’s design was inspired by the [finetic](https://github.com/AyaanZaveri/finetic) Jellyfin frontend.  
-No code was used; this project is an independent implementation.
+- **[PelagicaApp/pelagica](https://github.com/PelagicaApp/pelagica)** and its contributors created the original application, UI, player and Jellyfin integration. This fork is based on upstream commit [83c9655](https://github.com/PelagicaApp/pelagica/commit/83c9655e3f19e51accd0899241bce9e758922434).
+- The upstream project credits [finetic](https://github.com/AyaanZaveri/finetic) as design inspiration and [Streamyfin](https://streamyfin.app/) for its demo Jellyfin server.
+- [Jellyfin](https://jellyfin.org/) provides the media server platform.
+- [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) provides sideloading and certificate tools.
 
-## Disclaimer
+Pelagica Legacy is distributed under the **GNU General Public License v3.0**, unchanged from upstream. See [LICENSE](LICENSE) and the [original project README](https://github.com/PelagicaApp/pelagica/blob/83c9655e3f19e51accd0899241bce9e758922434/README.md).
 
-This project is a third-party frontend for Jellyfin and is not affiliated with the Jellyfin project.
-
-Jellyfin is a media server designed to organize and stream legally obtained media. This project does not provide, host, or encourage access to pirated content.
-
-The movie posters and images shown in the examples are not owned by me and are only used for demonstration purposes. All rights belong to their respective owners.
-
-## License
-
-This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](./LICENSE) file for details.
+This project is not affiliated with Samsung, Jellyfin or the official Pelagica project. It is designed to access your own authorized Jellyfin media library.
