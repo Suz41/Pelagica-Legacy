@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useGridColumns } from '@/lib/use-grid-columns';
 import { useTranslation } from 'react-i18next';
 import { useStudiosByItemCount } from '@pelagica/core';
 import { FocusContext } from '@noriginmedia/norigin-spatial-navigation';
@@ -16,30 +17,16 @@ import {
     EmptyTitle,
 } from '../components/ui/empty';
 
-const MIN_CARD_WIDTH = 240;
-const GRID_GAP = 16;
 const ROWS_PER_PAGE = 3;
 
 const Studios = () => {
     const { t } = useTranslation(['library', 'common']);
     const [page, setPage] = useState(0);
-    const gridRef = useRef<HTMLDivElement>(null);
-    const [columns, setColumns] = useState(1);
+    const { gridRef, columns } = useGridColumns(15);
     const searchInputFocusKey = `${useLayerId()}:studios-page-input`;
     const { ref, focusKey } = useLayerFocusable<object, HTMLDivElement>({
         preferredChildFocusKey: searchInputFocusKey,
     });
-
-    useEffect(() => {
-        if (!gridRef.current) return;
-        const observer = new ResizeObserver(([entry]) => {
-            const width = entry.contentRect.width;
-            setColumns(Math.max(1, Math.floor((width + GRID_GAP) / (MIN_CARD_WIDTH + GRID_GAP))));
-        });
-
-        observer.observe(gridRef.current);
-        return () => observer.disconnect();
-    }, []);
 
     const pageSize = columns * ROWS_PER_PAGE;
 

@@ -47,7 +47,7 @@ function resolveDirection(pad: Gamepad): Direction | null {
 // Translates raw gamepad input into synthetic keyboard events (for spatial navigation) and the
 // canonical back-key event (for the Confirm/Back button), so it works unmodified on any platform
 // that exposes the standard W3C Gamepad API.
-export function initGamepadNavigation() {
+export function initGamepadNavigation(idlePollMs = 0) {
     if (typeof navigator.getGamepads !== 'function') return;
 
     const heldDirectionByPad = new Map<number, { direction: Direction; nextRepeatAt: number }>();
@@ -57,7 +57,9 @@ export function initGamepadNavigation() {
     function poll() {
         const now = performance.now();
 
-        for (const pad of navigator.getGamepads()) {
+        const pads = Array.from(navigator.getGamepads());
+        // Legacy TV engines should not keep a 60fps loop alive with no gamepad.
+        for (const pad of pads) {
             if (!pad) continue;
 
             const direction = resolveDirection(pad);
@@ -97,7 +99,8 @@ export function initGamepadNavigation() {
             }
         }
 
-        requestAnimationFrame(poll);
+        if (idlePollMs && !pads.some(Boolean)) window.setTimeout(poll, idlePollMs);
+        else requestAnimationFrame(poll);
     }
 
     requestAnimationFrame(poll);

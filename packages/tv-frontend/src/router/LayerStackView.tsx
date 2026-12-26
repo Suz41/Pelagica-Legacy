@@ -16,7 +16,7 @@ import type { Layer } from './types';
 const ORPHANED_FOCUS_CHECK_DELAY_MS = 50;
 
 /** Layers deeper than this from the top are fully unmounted. Navigating back into one just remounts it fresh. */
-const MOUNTED_LAYER_LIMIT = 4;
+const MOUNTED_LAYER_LIMIT = import.meta.env.MODE === 'tizen55' ? 2 : 4;
 
 const RouteLoadingFallback = () => (
     <div className="flex min-h-[60vh] w-full items-center justify-center">
@@ -75,7 +75,12 @@ const LayerView = ({
             className="scrollbar-hide"
             style={{
                 position: 'fixed',
-                inset: 0,
+                // React inline styles are not processed by the CSS downleveler.
+                top: 0,
+                right: 0,
+                bottom: 0,
+                left: 0,
+                overflowX: 'hidden',
                 overflowY: 'auto',
                 display: isTop ? undefined : 'none',
             }}

@@ -98,6 +98,13 @@ for (const file of readdirSync('www/assets').filter(f=>f.endsWith('.css'))) {
     });
     root.walkDecls(d=>{
         physicalFallback(d);
+        // Chromium 69 predates small/large/dynamic viewport units.
+        // Tizen is a full-screen widget, so vh/vw are equivalent here.
+        d.value=d.value.replace(/(\d*\.?\d+)(?:sv|lv|dv)([hw])/g,'$1v$2');
+        // The legacy stylesheet uses intrinsic CSS ratio boxes, not JS measurement.
+        if(d.prop==='aspect-ratio') { d.remove(); return; }
+        if(d.prop==='gap') d.cloneBefore({prop:'grid-gap'});
+        if(d.prop==='row-gap'||d.prop==='column-gap') d.cloneBefore({prop:'grid-'+d.prop});
         if(d.prop.startsWith('--') && /^#[\da-f]{3,8}$/i.test(d.value)) {
             const rgb=rgbChannels(d.value);if(rgb) d.cloneAfter({prop:d.prop+'-legacy-rgb',value:rgb});
         }
@@ -114,19 +121,23 @@ for (const file of readdirSync('www/assets').filter(f=>f.endsWith('.css'))) {
         if(d.prop==='--tw-scale-x'||d.prop==='--tw-scale-y')d.value=d.value.replace(/^([\d.]+)%$/,(_,x)=>String(Number(x)/100));
     });
     root.walkRules(rule=>{if(rule.parent.type==='atrule' && /keyframes$/.test(rule.parent.name))return; const lowered=lowerSelector(rule.selector);if(lowered)rule.selector=lowered;else rule.remove();});
-    // Unlike grid, flex gap is unavailable. Keep grid gap unchanged, use
-    // adjacent-sibling margins on flex containers, including column layouts.
-    if(file.startsWith('app-') || file.startsWith('index-') || file.startsWith('style-')) {
-        let fallback='\n/* Tizen 5.5 flex gap fallbacks (only on engines without flex gap) */\n';
-        const gaps={'0':'0px','0.5':'calc(var(--spacing) * .5)','1':'var(--spacing)','1.5':'calc(var(--spacing) * 1.5)','2':'calc(var(--spacing) * 2)','2.5':'calc(var(--spacing) * 2.5)','3':'calc(var(--spacing) * 3)','4':'calc(var(--spacing) * 4)','6':'calc(var(--spacing) * 6)','8':'calc(var(--spacing) * 8)','(--card-spacing)':'var(--card-spacing)'};
-        for(const [n,v] of Object.entries(gaps)) {
-            const cls='.gap-'+n.replace(/[^a-z0-9-]/gi,c=>'\\'+c);
-            const prefix='.legacy-no-flex-gap ';
-            fallback+=['.flex','.inline-flex'].map(f=>prefix+f+cls+':not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse)>*+*').join(',')+'{margin-left:'+v+'}\n';
-            fallback+=['.flex','.inline-flex'].map(f=>prefix+f+'.flex-col'+cls+'>*+*').join(',')+'{margin-top:'+v+'}\n';
-        }
-        root.append(postcss.parse(fallback));
+    // Unlike grid, flex gap is unavailable. Generate exact gap utilities
+    // (including breakpoints) from the CSS rather than hard-coded values.
+    const gapRules=[];
+    root.walkDecls('gap',d=>{
+        const rule=d.parent;
+        if(rule.type!=='rule'||!/^\.[^ ,>+~]+$/.test(rule.selector)||!rule.selector.includes('gap-'))return;
+        const value=d.value, cls=rule.selector;
+        const media=rule.parent.type==='atrule'&&rule.parent.name==='media'?rule.parent.params:null;
+        gapRules.push({cls,value,media});
+    });
+    let fallback='\n/* Legacy flex spacing (grid uses native grid-gap) */\n';
+    for(const {cls,value,media} of gapRules) {
+        const rule='.legacy-no-flex-gap '+cls+' { --legacy-flex-gap:'+value+'; }';
+        fallback+=media?'@media '+media+'{'+rule+'}\n':rule+'\n';
     }
+    // Use a dedicated CSS-only legacy design layer after all generated utilities.
+    root.append(postcss.parse(fallback+readFileSync('scripts/legacy-layout.css','utf8')));
     writeFileSync(filename,root.toString());
 }
 writeFileSync('www/legacy-has.json',JSON.stringify([...hasSelectors]));
@@ -142,29 +153,37 @@ flex.appendChild(document.createElement('div'));
 document.body.appendChild(flex);
 if(flex.scrollHeight!==1)document.documentElement.classList.add('legacy-no-flex-gap');
 document.body.removeChild(flex);
-var nativeAspect=window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1 / 1');
-var resizeObserver=!nativeAspect&&typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
-var observed=new WeakSet();
+// Scale from the actual widget viewport, not the physical TV panel or a
+// fixed 1920px viewport. Recalculate only on resize.
+function sizeScreen(){
+ var w=document.documentElement.clientWidth||window.innerWidth||1920;
+ // Use width so a Samsung on-screen keyboard does not shrink the full UI.
+ var scale=w/1920;
+ document.documentElement.style.fontSize=Math.min(28,Math.max(14,28*scale))+'px';
+}
+sizeScreen();window.addEventListener('resize',sizeScreen);
+// Only :has() conditions need JS. Never inspect or resize poster boxes.
+var candidateSelector='[class*="has-"],[class*="group/avatar-group"]';
 function schedule(){if(!pending){pending=true;requestAnimationFrame(update);}}
 function update(){
  pending=false;
- var cards=nativeAspect?[]:document.querySelectorAll('.aspect-video,.aspect-square,[class~="aspect-2/3"]');
- for(var i=0;i<cards.length;i++){
-  var el=cards[i];if(el.tagName==='IMG')continue;
-  var ratio=el.classList.contains('aspect-video')?9/16:el.classList.contains('aspect-2/3')?3/2:1;
-  var width=el.getBoundingClientRect().width;
-  if(width>0){var height=Math.round(el.offsetWidth*ratio)+'px';if(el.style.height!==height)el.style.height=height;}
-  if(resizeObserver&&!observed.has(el)){resizeObserver.observe(el);observed.add(el);}
- }
- var candidates=document.querySelectorAll('[class*="has-"],[class*="group/avatar-group"]');
+ var candidates=document.querySelectorAll(candidateSelector);
  for(var k=0;k<candidates.length;k++)for(var j=0;j<conditions.length;j++){
   var node=candidates[k], entry=conditions[j], query=entry[1].trim(), matched=false;
   try{if(query.charAt(0)==='>'){for(var c=0;c<node.children.length;c++)if(node.children[c].matches(query.slice(1).trim()))matched=true;}else matched=!!node.querySelector(query);}catch(e){}
   var attr='data-legacy-has-'+entry[0];if(matched&&!node.hasAttribute(attr))node.setAttribute(attr,'');else if(!matched&&node.hasAttribute(attr))node.removeAttribute(attr);
  }
 }
-new MutationObserver(schedule).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-size','data-slot','data-icon']});
-window.addEventListener('resize',schedule);schedule();
+if(conditions.length){
+ new MutationObserver(function(records){
+  // Class-only focus/selection updates don't change these attribute/child conditions.
+  for(var i=0;i<records.length;i++){
+   var r=records[i];
+   if(r.type==='childList'||r.attributeName!=='class'||(r.target.matches&&r.target.matches(candidateSelector))){schedule();return;}
+  }
+ }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-size','data-slot','data-icon']});
+ schedule();
+}
 })();`;
 writeFileSync('www/legacy-layout.js',runtime);
 const html=readFileSync('www/index.html','utf8');

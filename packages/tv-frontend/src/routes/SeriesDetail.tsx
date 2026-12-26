@@ -81,7 +81,7 @@ const EpisodeCard = memo(function EpisodeCard({
                     <img
                         src={getPrimaryImageUrl(
                             episode.Id,
-                            { width: 1024 },
+                            { width: import.meta.env.MODE === 'tizen55' ? 640 : 1024 },
                             episode.ImageTags?.Primary
                         )}
                         alt={episode.Name || t('unknown_episode')}

@@ -11,7 +11,7 @@ import '@pelagica/tv-frontend/index.css';
 import '@pelagica/tv-frontend/theme.css';
 
 init();
-initGamepadNavigation();
+initGamepadNavigation(500);
 tizenNavigationAdapter.init();
 setClientInfo({ name: 'Pelagica Legacy 5.5', version: pkg.version, platform: 'tizen' });
 initTvStatsCollector();

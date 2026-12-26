@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useGridColumns } from '@/lib/use-grid-columns';
 import { useParams } from '@/router';
 import { useTranslation } from 'react-i18next';
 import { getUserId, useGenreItems, useItem } from '@pelagica/core';
 import ItemPagination from '../components/ItemPagination';
 import ItemCardGrid from '../components/ItemCardGrid';
 
-const MIN_CARD_WIDTH = 160;
-const GRID_GAP = 16;
 const ROWS_PER_PAGE = 5;
 
 const GenreDetail = () => {
@@ -17,20 +16,8 @@ const GenreDetail = () => {
         false,
         getUserId() ?? undefined
     );
-    const gridRef = useRef<HTMLDivElement>(null);
-    const [columns, setColumns] = useState(1);
+    const { gridRef, columns } = useGridColumns(10);
     const [page, setPage] = useState(0);
-
-    useEffect(() => {
-        if (!gridRef.current) return;
-        const observer = new ResizeObserver(([entry]) => {
-            const width = entry.contentRect.width;
-            setColumns(Math.max(1, Math.floor((width + GRID_GAP) / (MIN_CARD_WIDTH + GRID_GAP))));
-        });
-
-        observer.observe(gridRef.current);
-        return () => observer.disconnect();
-    }, []);
 
     const pageSize = columns * ROWS_PER_PAGE;
 

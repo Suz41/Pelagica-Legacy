@@ -39,7 +39,7 @@ const LibraryCard = memo(function LibraryCard({
                             </div>
                         ) : (
                             <img
-                                src={getPrimaryImageUrl(item.Id, { width: 960 })}
+                                src={getPrimaryImageUrl(item.Id, { width: import.meta.env.MODE === 'tizen55' ? 640 : 960 })}
                                 alt={item.Name || t('unknown_library')}
                                 className="h-full w-full object-cover"
                                 onError={() => setImageError(true)}

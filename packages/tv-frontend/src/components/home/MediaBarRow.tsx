@@ -79,7 +79,7 @@ const MediaBarRow = ({
 
     const handleButtonRowFocusChange = useCallback((hasFocus: boolean) => {
         if (hasFocus) {
-            containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            containerRef.current?.scrollIntoView({ behavior: import.meta.env.MODE === 'tizen55' ? 'auto' : 'smooth', block: 'start' });
         }
     }, []);
 
@@ -114,7 +114,7 @@ const MediaBarRow = ({
                             key={activeItem.Id}
                             src={getBackdropUrl(
                                 activeItem.Id,
-                                { maxWidth: 1920 },
+                                { maxWidth: import.meta.env.MODE === 'tizen55' ? 1280 : 1920 },
                                 activeItem.ImageTags?.Backdrop
                             )}
                             alt=""

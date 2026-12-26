@@ -36,6 +36,11 @@ for (const f of js) {
 for (const f of readdirSync('www/assets').filter(f => f.endsWith('.css'))) {
     const root = postcss.parse(readFileSync('www/assets/' + f, 'utf8'));
     root.walkAtRules(r => { if (r.name === 'layer' || r.name === 'property') throw new Error('Unsupported CSS ' + r.name + ' in ' + f); });
+    root.walkDecls(d => {
+        if (d.prop === 'aspect-ratio' || /\d(?:sv|lv|dv)[hw]\b/.test(d.value)) {
+            throw new Error('Unsupported viewport/aspect property in ' + f + ': ' + d.toString());
+        }
+    });
 }
 if (!readFileSync('www/config.xml','utf8').includes('required_version="5.5"')) throw new Error('Manifest not Tizen 5.5');
 console.log('Verified classic local startup bundle, diagnostics, manifest, CSS lowering and ' + js.length + ' JS files. No module imports in startup; hardware verification still required.');

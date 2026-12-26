@@ -1,0 +1,59 @@
+/* Tizen 5.5 only. Preserve the TV frontend design while fitting 720p/1080p. */
+html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+html { font-size: 1.458333vw; }
+body { overscroll-behavior: none; }
+
+/* Intrinsic ratio boxes (Chrome 69 has no aspect-ratio property).
+   All poster/thumbnail wrappers use this shape; full-size children cover
+   the padding box while playback/badge overlays keep their own positions. */
+div.aspect-video, div[class~="aspect-2/3"], div.aspect-square {
+    position: relative;
+    display: block;
+}
+div.aspect-video::before, div[class~="aspect-2/3"]::before, div.aspect-square::before {
+    content: "";
+    display: block;
+    width: 100%;
+}
+div.aspect-video::before { padding-top: 56.25%; }
+div[class~="aspect-2/3"]::before { padding-top: 150%; }
+div.aspect-square::before { padding-top: 100%; }
+div.aspect-video > .w-full.h-full,
+div[class~="aspect-2/3"] > .w-full.h-full,
+div.aspect-square > .w-full.h-full {
+    position: absolute; top: 0; left: 0;
+}
+div[class~="aspect-2/3"] > svg {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+
+/* Adjacent-margin flex gap fallbacks. A variable is set on each exact
+   gap utility including responsive overrides, so no repeated DOM walk.
+   Avoid applying a parent gap to descendants lacking a gap utility. */
+.legacy-no-flex-gap .flex[class*="gap-"]:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse) > * + *,
+.legacy-no-flex-gap .inline-flex[class*="gap-"]:not(.flex-col):not(.flex-col-reverse):not(.flex-row-reverse) > * + * {
+    margin-left: var(--legacy-flex-gap, 0px);
+}
+.legacy-no-flex-gap .flex.flex-col[class*="gap-"] > * + *,
+.legacy-no-flex-gap .inline-flex.flex-col[class*="gap-"] > * + * {
+    margin-top: var(--legacy-flex-gap, 0px);
+}
+.legacy-no-flex-gap .flex.flex-wrap[class*="gap-"] > *,
+.legacy-no-flex-gap .inline-flex.flex-wrap[class*="gap-"] > * {
+    margin-bottom: var(--legacy-flex-gap, 0px);
+}
+@media (min-width: 40rem) {
+    .legacy-no-flex-gap .flex.flex-col.sm\:flex-row[class*="gap-"] > * + * {
+        margin-top: 0;
+        margin-left: var(--legacy-flex-gap, 0px);
+    }
+}
+@media (min-width: 48rem) {
+    .legacy-no-flex-gap .md\:flex[class*="gap-"]:not(.flex-col) > * + * {
+        margin-left: var(--legacy-flex-gap, 0px);
+    }
+}
+/* Reduce GPU work; retain loading spinners and the original focus rings. */
+.animate-pulse { animation: none; }
+.animate-in { animation-duration: 150ms !important; }
+.poster-image, .poster-card-outline { transition-duration: 120ms; }

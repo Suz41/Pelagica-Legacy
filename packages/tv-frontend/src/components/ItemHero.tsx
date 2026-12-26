@@ -53,7 +53,7 @@ const ItemHero = ({
 
     const handleButtonRowFocusChange = useCallback((hasFocus: boolean) => {
         if (hasFocus) {
-            containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            containerRef.current?.scrollIntoView({ behavior: import.meta.env.MODE === 'tizen55' ? 'auto' : 'smooth', block: 'start' });
         }
     }, []);
 

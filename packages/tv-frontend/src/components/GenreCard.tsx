@@ -57,7 +57,7 @@ const GenreCard = memo(function GenreCard({
                                     aria-label={genreWithItem.item?.Name || t('unknown_item')}
                                     className="absolute inset-0 w-full h-full grayscale"
                                     style={{
-                                        backgroundImage: `linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.4), transparent), url(${posterUrl})`,
+                                        backgroundImage: `linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.4), transparent), url(${posterUrl})`,
                                         backgroundSize: 'cover',
                                         backgroundPosition: 'center',
                                         backgroundBlendMode: 'normal',
