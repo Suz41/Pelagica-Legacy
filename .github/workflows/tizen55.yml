@@ -1,0 +1,47 @@
+name: Tizen 5.5 legacy widget
+
+on:
+  push:
+    branches: [main]
+    tags: ['tizen55-v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm --filter @pelagica/tizen... install --frozen-lockfile
+      - run: pnpm --filter @pelagica/tizen build
+      - run: python3 tizen/scripts/package-legacy.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pelagica-Tizen55
+          path: Pelagica-Tizen55.wgt
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/tizen55-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Pelagica-Tizen55
+      - name: Publish unsigned preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" Pelagica-Tizen55.wgt --verify-tag --prerelease --title "Pelagica Legacy $TAG" --notes "Experimental Tizen 5.5 / Chromium 69 build. Unsigned: sign with Apps2Samsung before installing. Physical TV testing is pending."

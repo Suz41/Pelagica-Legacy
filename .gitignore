@@ -34,3 +34,6 @@ branding
 /cache/
 
 .metadata/
+
+# Generated legacy package
+/Pelagica-Tizen55.wgt

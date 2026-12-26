@@ -268,7 +268,9 @@ const Player = () => {
 
         return subtitles.map((subtitle): SubtitleTrack => {
             const codec = subtitle.Codec?.toLowerCase();
-            const isAss = codec === 'ass' || codec === 'ssa';
+            // Legacy Chromium cannot run JASSUB's module workers reliably.
+            // Ask Jellyfin for plain text WebVTT instead of styled ASS/SSA.
+            const isAss = import.meta.env.MODE !== 'tizen55' && (codec === 'ass' || codec === 'ssa');
 
             return {
                 src: getSubtitleUrl(

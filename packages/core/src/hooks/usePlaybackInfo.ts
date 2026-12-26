@@ -4,7 +4,7 @@ import { getMediaInfoApi } from '@jellyfin/sdk/lib/utils/api/media-info-api';
 import type { MediaSourceInfo } from '@jellyfin/sdk/lib/generated-client/models';
 import { getRetryConfig } from '../utils/authErrorHandler';
 import { detectSupportedCodecs } from '../utils/videoCodecDetection';
-import { getPlatformCapabilities } from '../api/jellyfinClient';
+import { getPlatform, getPlatformCapabilities } from '../api/jellyfinClient';
 
 export type PlayMethod = 'DirectPlay' | 'DirectStream' | 'Transcode';
 
@@ -16,13 +16,18 @@ export interface PlaybackDecision {
 }
 
 function buildDeviceProfile(options?: { liveTvContainer?: boolean; excludeHevc?: boolean }) {
-    const codecs = detectSupportedCodecs();
+    const codecs = { ...detectSupportedCodecs() };
+    // AVPlay on Tizen can decode codecs that the HTML5 video probe misses.
+    // Only enable ubiquitous H.264 and model/firmware-reported codecs, and
+    // retain the existing error-triggered H.264 transcode fallback.
+    const nativeTizen = getPlatform() === 'tizen' && import.meta.env.MODE === 'tizen55';
+    if (nativeTizen) codecs.h264 = true;
 
     const videoCodecs: string[] = [];
     if (codecs.h264) videoCodecs.push('h264');
     if (!options?.excludeHevc && (codecs.hevcMain || codecs.hevcMain10)) videoCodecs.push('hevc');
-    if (codecs.av1) videoCodecs.push('av1');
-    if (codecs.vp9) videoCodecs.push('vp9');
+    if (!nativeTizen && codecs.av1) videoCodecs.push('av1');
+    if (codecs.vp9 && !(nativeTizen && options?.excludeHevc)) videoCodecs.push('vp9');
     if (videoCodecs.length === 0) videoCodecs.push('h264');
 
     const codecProfiles = [];
@@ -46,7 +51,7 @@ function buildDeviceProfile(options?: { liveTvContainer?: boolean; excludeHevc?:
             Container: 'mp4,webm',
             Type: 'Video' as const,
             VideoCodec: videoCodecs.join(','),
-            AudioCodec: 'aac,mp3,opus,flac',
+            AudioCodec: nativeTizen ? 'aac,mp3,ac3,eac3' : 'aac,mp3,opus,flac',
         },
     ];
 
@@ -56,7 +61,7 @@ function buildDeviceProfile(options?: { liveTvContainer?: boolean; excludeHevc?:
             Container: capabilities.extraDirectPlayContainers.join(','),
             Type: 'Video' as const,
             VideoCodec: videoCodecs.join(','),
-            AudioCodec: ['aac,mp3,opus,flac', ...capabilities.extraDirectPlayAudioCodecs].join(','),
+            AudioCodec: [nativeTizen ? 'aac,mp3' : 'aac,mp3,opus,flac', ...capabilities.extraDirectPlayAudioCodecs].join(','),
         });
     }
 

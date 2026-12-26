@@ -8,6 +8,7 @@ minimumReleaseAgeExclude:
   - '@pelagica/i18n'
 
 allowBuilds:
+  core-js: false
   esbuild: false
   lfa-ponyfill: false
 

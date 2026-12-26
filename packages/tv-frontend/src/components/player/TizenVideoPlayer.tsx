@@ -61,11 +61,11 @@ const TizenVideoPlayer = ({
         }
     }, []);
 
-    const armStallTimeout = useCallback(() => {
+    const armStallTimeout = useCallback((onTimeout: () => void) => {
         clearStallTimeout();
         stallTimeoutRef.current = setTimeout(() => {
             stallTimeoutRef.current = null;
-            onPlaybackStalledRef.current?.();
+            onTimeout();
         }, STALL_TIMEOUT_MS);
     }, [clearStallTimeout]);
 
@@ -95,31 +95,6 @@ const TizenVideoPlayer = ({
 
         const adapter = createAvPlayPlayerAdapter(avplay);
         adapterRef.current = adapter;
-
-        avplay.setListener({
-            onbufferingstart: () => adapter.notifyWaiting(),
-            onbufferingprogress: (percent) => adapter.notifyBufferingProgress(percent),
-            onbufferingcomplete: () => {
-                clearStallTimeout();
-                adapter.notifyPlaying();
-            },
-            oncurrentplaytime: (currentTime) => {
-                clearStallTimeout();
-                adapter.notifyCurrentTime(currentTime);
-            },
-            onstreamcompleted: () => {
-                adapter.notifyEnded();
-                try {
-                    avplay.stop();
-                } catch (error) {
-                    console.error('Error stopping AVPlay after playback completed:', error);
-                }
-            },
-            onerror: (eventType) => {
-                console.error('AVPlay error:', eventType);
-                onPlaybackStalledRef.current?.();
-            },
-        });
 
         const handleWaiting = () => setIsBuffering(true);
         const handlePlaying = () => setIsBuffering(false);
@@ -174,11 +149,57 @@ const TizenVideoPlayer = ({
             // Nothing was open yet
         }
 
+        // Bind native callbacks to this particular playback attempt. Closing or
+        // replacing a source must not let an old callback restart playback.
+        let failed = false;
+        let waiting = true;
+        const failPlayback = () => {
+            if (cancelled || failed) return;
+            failed = true;
+            clearStallTimeout();
+            onPlaybackStalledRef.current?.();
+        };
         try {
             avplay.open(src);
+            avplay.setListener({
+                onbufferingstart: () => {
+                    if (cancelled || failed) return;
+                    waiting = true;
+                    adapter.notifyWaiting();
+                    armStallTimeout(failPlayback);
+                },
+                onbufferingprogress: (percent) => {
+                    if (!cancelled && !failed) adapter.notifyBufferingProgress(percent);
+                },
+                onbufferingcomplete: () => {
+                    if (cancelled || failed) return;
+                    // Require a real playtime callback before declaring recovery.
+                    armStallTimeout(failPlayback);
+                },
+                oncurrentplaytime: (currentTime) => {
+                    if (cancelled || failed) return;
+                    clearStallTimeout();
+                    if (waiting) {
+                        waiting = false;
+                        adapter.notifyPlaying();
+                    }
+                    adapter.notifyCurrentTime(currentTime);
+                },
+                onstreamcompleted: () => {
+                    if (cancelled || failed) return;
+                    clearStallTimeout();
+                    adapter.notifyEnded();
+                    try { avplay.stop(); } catch { /* Already stopped. */ }
+                },
+                onerror: (eventType) => {
+                    console.error('AVPlay error:', eventType);
+                    failPlayback();
+                },
+            });
+            try { avplay.setTimeoutForBuffering(15); } catch { /* Firmware may reject this setting. */ }
 
             try {
-                avplay.setDisplayRect(0, 0, window.innerWidth, window.innerHeight);
+                avplay.setDisplayRect(0, 0, 1920, 1080);
             } catch (error) {
                 console.error('AVPlay setDisplayRect() failed:', error);
             }
@@ -188,11 +209,11 @@ const TizenVideoPlayer = ({
                 console.error('AVPlay setDisplayMethod() failed:', error);
             }
 
-            armStallTimeout();
+            armStallTimeout(failPlayback);
 
             avplay.prepareAsync(
                 () => {
-                    if (cancelled) return;
+                    if (cancelled || failed) return;
                     if (pendingSeek !== null) pendingAudioSwitchSeekRef.current = null;
                     adapter.notifyPrepared(avplay.getDuration());
                     hasSeekedRef.current = true;
@@ -216,9 +237,13 @@ const TizenVideoPlayer = ({
                     };
 
                     const startPlayback = () => {
-                        if (cancelled) return;
-                        adapter.play();
-                        adapter.notifyPlaying();
+                        if (cancelled || failed) return;
+                        armStallTimeout(failPlayback);
+                        waiting = true;
+                        if (!adapter.play()) {
+                            failPlayback();
+                            return;
+                        }
                         selectPreferredAudioTrack();
                     };
 
@@ -233,14 +258,12 @@ const TizenVideoPlayer = ({
                 },
                 (error) => {
                     console.error('AVPlay prepare failed:', error);
-                    clearStallTimeout();
-                    onPlaybackStalledRef.current?.();
+                    failPlayback();
                 }
             );
         } catch (error) {
             console.error('Failed to open AVPlay source:', error);
-            clearStallTimeout();
-            onPlaybackStalledRef.current?.();
+            failPlayback();
         }
 
         return () => {

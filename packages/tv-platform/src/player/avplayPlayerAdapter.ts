@@ -64,8 +64,10 @@ export class AvPlayPlayerAdapter implements TvPlayer {
             this.avplay.play();
             this.paused = false;
             this.emit('play');
+            return true;
         } catch (error) {
             console.error('AVPlay play() failed:', error);
+            return false;
         }
     }
 

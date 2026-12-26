@@ -1,3 +1,17 @@
+# Pelagica Legacy — Samsung Tizen 5.5
+
+**Unofficial experimental GPL-3.0 port of [Pelagica 4.20.0](https://github.com/PelagicaApp/pelagica) targeting Tizen 5.5 / Chromium 69.** This is not an official Pelagica release. The original application design and upstream credits are retained below.
+
+- [Legacy downloads (preview releases)](https://github.com/Suz41/Pelagica-Legacy/releases)
+- [Installation, build instructions, compatibility notes and test plan](LEGACY-TIZEN55.md)
+- [Report legacy-specific problems](https://github.com/Suz41/Pelagica-Legacy/issues)
+
+The unsigned Pelagica-Tizen55.wgt is intended for signing and sideloading with Apps2Samsung. It compiles and passes static compatibility checks; real Samsung TV playback and installation remain unverified. Styled ASS/SSA uses server-converted text subtitles in this port. Older Tizen versions are not targeted. Do not report legacy-only issues against upstream.
+
+---
+
+## Original upstream project
+
 <p align="center">
   <img height="80px" width="80px" src="https://pelagica.app/logo/logo_pride.svg" alt="Pelagica logo">
   <h1 align="center"><b>Pelagica</b></h1>

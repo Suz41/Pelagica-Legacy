@@ -22,9 +22,9 @@ export default defineConfig({
     },
     build: {
         outDir: 'www',
-        // Vite's default target needs Chrome 111+; Tizen 6.5 ships Chromium 85
-        target: 'chrome85',
-        cssTarget: 'chrome85',
+        // Tizen 5.5 ships Chromium 69.
+        target: 'chrome69',
+        cssTarget: 'chrome69',
         rolldownOptions: {
             output: {
                 codeSplitting: {
